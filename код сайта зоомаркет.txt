@@ -1,1 +1,205 @@
+zoomarket-site/
+├── index.html<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ЗооМаркет - Онлайн магазин зоотоварів</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Ласкаво просимо до ЗооМаркету!</h1>
+        <p>Найкращі товари для ваших улюбленців</p>
+    </header>
 
+    <main>
+        <section class="products">
+            <h2>Наші товари</h2>
+            <div class="products-grid">
+                <!-- Товары будут загружены сюда через JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 ЗооМаркет. Всі права захищені.</p>
+    </footer>
+
+    <!-- Скрипт для загрузки товаров -->
+    <script>
+        async function loadProducts() {
+            try {
+                const response = await fetch('data/products.json');
+                const products = await response.json();
+                const grid = document.querySelector('.products-grid');
+                
+                grid.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <img src="${product.image}" alt="${product.title}">
+                        <h3>${product.title}</h3>
+                        <p>${product.description}</p>
+                        <div class="price">${product.price} ₴</div>
+                        ${product.badge ? `<span class="badge">${product.badge}</span>` : ''}
+                        <button onclick="alert('Товар додано до кошика: ${product.title}')">В кошик</button>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Ошибка загрузки товаров:', error);
+                document.querySelector('.products-grid').innerHTML = '<p>Не вдалося завантажити товари.</p>';
+            }
+        }
+
+        // Загружаем товары при открытии страницы
+        loadProducts();
+    </script>
+</body>
+</html>
+├── css/
+│   └── style.css/* Базовые стили */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+header {
+    background-color: #4CAF50;
+    color: white;
+    padding: 2rem;
+    text-align: center;
+}
+
+main {
+    padding: 2rem;
+}
+
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.product-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.product-card img {
+    max-width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.price {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #4CAF50;
+    margin: 10px 0;
+}
+
+.badge {
+    background-color: #ff9800;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.8em;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+footer {
+    background-color: #333;
+    color: white;
+    text-align: center;
+    padding: 1rem;
+}
+├── images/
+├── data/
+│   └── products.json[
+  {
+    "title": "Корм для собак Premium",
+    "description": "Високоякісний корм для дорослих собак.",
+    "price": "249",
+    "image": "https://images.unsplash.com/photo-1587300003388-59208cc962cb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    "badge": "Хіт продажів"
+  },
+  {
+    "title": "Лежанка для кота SoftBed",
+    "description": "М'яка лежанка з мікрофібри.",
+    "price": "589",
+    "image": "https://images.unsplash.com/photo-1543852786-1cf6624b9987?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+    "badge": ""
+  }
+]
+└── admin/<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8"/>
+  <title>ЗооМаркет – CMS</title>
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="https://unpkg.com/netlify-cms@2.15.62/dist/netlify-cms.js"></script>
+</head>
+<body>
+  <script>
+    if (window.netlifyIdentity) {
+      window.netlifyIdentity.on('init', user => {
+        if (!user) {
+          window.netlifyIdentity.on('login', () => {
+            document.location.href = '/admin/';
+          });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+    ├── index.html
+    └── config.ymlbackend:
+  name: git-gateway
+  branch: main
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+site_url: https://your-site-name.netlify.app
+
+collections:
+  - name: "home"
+    label: "Головна сторінка"
+    files:
+      - label: "Текст на головній"
+        name: "index"
+        file: "index.html"
+        fields:
+          - {label: "Заголовок H1", name: "title", widget: "string"}
+          - {label: "Підзаголовок", name: "subtitle", widget: "string"}
+
+  - name: "products"
+    label: "Товари"
+    folder: "data"
+    create: true
+    slug: "{{slug}}"
+    identifier_field: "title"
+    fields:
+      - {label: "Назва", name: "title", widget: "string"}
+      - {label: "Опис", name: "description", widget: "text"}
+      - {label: "Ціна", name: "price", widget: "string"}
+      - {label: "Картинка", name: "image", widget: "image"}
+      - {label: "Мітка", name: "badge", widget: "select", options: ["", "Хіт продажів", "Акція"]}
